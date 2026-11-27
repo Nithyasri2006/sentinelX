@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SentinelX Report | {{ domain }}</title>
+  <style>
+    :root {
+      --ink: #1c2530;
+      --ink-soft: #55606d;
+      --ink-faint: #8993a0;
+      --line: #d6dbe0;
+      --paper: #f4f5f3;
+      --card: #ffffff;
+      --accent: #8a3b1f;
+      --accent-soft: #f4e5db;
+      --critical: #9c2b2b;
+      --critical-bg: #f8e6e2;
+      --high: #b5551f;
+      --high-bg: #fbeee1;
+      --medium: #a9781f;
+      --medium-bg: #f8f0d9;
+      --low: #2f7a4f;
+      --low-bg: #e7f3ea;
+    }
+    @page {
+      margin: 18mm 14mm 22mm 14mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    h1, h2, h3, h4 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: 700;
+      margin: 0;
+    }
+    .footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      text-align: center;
+      font-size: 9px;
+      letter-spacing: 0.04em;
+      color: var(--ink-faint);
+      padding: 6px 0;
+      border-top: 1px solid var(--line);
+      background: rgba(244, 245, 243, 0.94);
+    }
+    .page {
+      padding: 20px 22px 34px;
+    }
+    .kicker {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    /* ---- cover ---- */
+    .cover {
+      min-height: 95vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+    }
+    .cover-top {
+      background: var(--ink);
+      color: #f4f5f3;
+      padding: 34px 30px 40px;
+    }
+    .cover-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .monogram {
+      width: 56px;
+      height: 56px;
+      background: var(--accent);
+      color: #fff;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: 700;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+      flex: none;
+    }
+    .cover-top .kicker { color: #d9b79c; }
+    .cover-title h1 {
+      font-size: 34px;
+      line-height: 1.15;
+      color: #fdfaf7;
+      margin: 4px 0 10px;
+    }
+    .cover-title p {
+      margin: 0;
+      max-width: 440px;
+      color: rgba(244, 245, 243, 0.78);
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 13.5px;
+    }
+    .risk-badge {
+      flex: none;
+      padding: 14px 20px;
+      border-radius: 3px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 24px;
+      font-weight: 700;
+      background: #fdfaf7;
+      color: var(--ink);
+      min-width: 150px;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .risk-badge span {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      margin-top: 2px;
+    }
+    .risk-badge.Critical { color: var(--critical); }
+    .risk-badge.High { color: var(--high); }
+    .risk-badge.Medium { color: var(--medium); }
+    .risk-badge.Low { color: var(--low); }
+    .cover-bottom {
+      background: #eceeec;
+      padding: 26px 30px;
+      border-bottom: 3px solid var(--ink);
+    }
+    .cover-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+    .cover-meta .meta-card {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 16px;
+      background: var(--card);
+    }
+    .meta-label {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin-bottom: 5px;
+    }
+    .meta-value {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    /* ---- sections ---- */
+    .section {
+      margin-bottom: 22px;
+      padding-top: 14px;
+      border-top: 2px solid var(--ink);
+    }
+    .section h2 {
+      font-size: 19px;
+      margin: 0 0 4px;
+    }
+    .section > .kicker { margin-bottom: 8px; }
+    .section h3 {
+      font-size: 13.5px;
+      margin: 16px 0 8px;
+    }
+    p { margin: 0 0 10px; }
+
+    .lede {
+      font-size: 13.5px;
+      max-width: 74ch;
+      color: var(--ink-soft);
+    }
+
+    .impact-callout {
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 10px 14px;
+      border-radius: 0 3px 3px 0;
+      margin: 12px 0 16px;
+      font-size: 12.5px;
+    }
+    .impact-callout .meta-label { color: var(--accent); margin-bottom: 4px; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+      margin: 14px 0;
+    }
+    .summary-card {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 14px;
+      background: var(--card);
+    }
+    .summary-card .number {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .urgent-list {
+      margin: 10px 0 0;
+      padding-left: 0;
+      list-style: none;
+      counter-reset: urgent;
+    }
+    .urgent-list li {
+      counter-increment: urgent;
+      margin-bottom: 10px;
+      padding-left: 26px;
+      position: relative;
+    }
+    .urgent-list li::before {
+      content: counter(urgent);
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 2px;
+      width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .urgent-list .impact-line {
+      display: block;
+      color: var(--ink-soft);
+      font-size: 11.5px;
+      margin-top: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px 9px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      border-bottom: 2px solid var(--ink);
+    }
+    .sev {
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: 700;
+      font-size: 10.5px;
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+    }
+    .sev.Critical { color: var(--critical); }
+    .sev.High { color: var(--high); }
+    .sev.Medium { color: var(--medium); }
+    .sev.Low { color: var(--low); }
+    .attack-path {
+      font-size: 10.5px;
+      color: var(--ink-faint);
+      margin: 4px 0 0;
+    }
+    .chip {
+      display: inline-block;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      padding: 3px 8px;
+      margin: 0 5px 5px 0;
+      background: var(--card);
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10.5px;
+    }
+    .module-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+    .module-card {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 14px;
+      background: var(--card);
+    }
+    .comparison-list {
+      margin: 0;
+      padding-left: 16px;
+    }
+    .comparison-list li { margin-bottom: 5px; font-size: 12px; }
+    .closing-line {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="footer">SentinelX External Exposure Report — Confidential — {{ domain }}</div>
+
+  <section class="cover">
+    <div class="cover-top">
+      <div class="cover-top-row">
+        <div class="cover-title">
+          <div class="monogram">{{ domain[0]|upper }}</div>
+          <div class="kicker">External Exposure Report</div>
+          <h1>{{ domain }}</h1>
+          <p>What an unauthenticated outsider can see on the public internet right now, and what to fix first.</p>
+        </div>
+        <div class="risk-badge {{ structured.exposure_level }}">{{ structured.exposure_score }}<span>/ 100 · {{ structured.exposure_level|upper }}</span></div>
+      </div>
+    </div>
+    <div class="cover-bottom">
+      <div class="cover-meta">
+        <div class="meta-card">
+          <div class="meta-label">Scan Date</div>
+          <div class="meta-value">{{ executive_summary.scan_date }}</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Scope</div>
+          <div class="meta-value">{{ structured.assessment_metadata.scope|upper }}</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Analyst</div>
+          <div class="meta-value">{{ structured.assessment_metadata.analyst_name }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="page">
+    <section class="section" style="border-top:none; padding-top:0;">
+      <div class="kicker">01 · Executive Summary</div>
+      <h2>{{ executive_summary.title }}</h2>
+      <p class="lede">{{ executive_summary.plain_english_summary }}</p>
+
+      <div class="impact-callout">
+        <div class="meta-label">Business Impact If Left Unaddressed</div>
+        {{ executive_summary.top_business_impact }}
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="meta-label">Overall Risk Score</div>
+          <div class="number">{{ executive_summary.overall_risk_score }}/100</div>
+        </div>
+        <div class="summary-card">
+          <div class="meta-label">Critical Findings</div>
+          <div class="number">{{ executive_summary.critical_findings }}</div>
+        </div>
+        <div class="summary-card">
+          <div class="meta-label">High Findings</div>
+          <div class="number">{{ executive_summary.high_findings }}</div>
+        </div>
+        <div class="summary-card">
+          <div class="meta-label">Subdomains Discovered</div>
+          <div class="number">{{ executive_summary.subdomains_discovered }}</div>
+        </div>
+        <div class="summary-card">
+          <div class="meta-label">Open Ports</div>
+          <div class="number">{{ executive_summary.open_ports }}</div>
+        </div>
+        <div class="summary-card">
+          <div class="meta-label">Risk Level</div>
+          <div class="number">{{ executive_summary.overall_risk_level }}</div>
+        </div>
+      </div>
+
+      <h3>Top {{ executive_summary.top_urgent_findings|length }} Most Urgent Findings</h3>
+      <ol class="urgent-list">
+        {% for item in executive_summary.top_urgent_findings %}
+        <li><strong>{{ item.finding }}</strong>: {{ item.fix }}<span class="impact-line">Impact: {{ item.business_impact }}</span></li>
+        {% endfor %}
+      </ol>
+      <div class="closing-line">{{ executive_summary.closing_line }}</div>
+    </section>
+
+    <section class="section">
+      <div class="kicker">02 · Findings Table</div>
+      <h2>All Findings</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Severity</th>
+            <th>Finding</th>
+            <th>Module</th>
+            <th>Recommendation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in findings_table %}
+          <tr>
+            <td class="sev {{ row.severity }}">{{ row.severity }}</td>
+            <td>{{ row.finding }}</td>
+            <td>{{ row.module }}</td>
+            <td>{{ row.recommendation }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <div class="kicker">03 · Baseline Comparison</div>
+      <h2>What Changed Since The Last Scan</h2>
+      {% if comparison_report.status == 'compared' %}
+      <div class="module-grid">
+        <div class="module-card">
+          <h3 style="margin-top:0">New Subdomains</h3>
+          {% if comparison_report.new_subdomains %}
+            {% for host in comparison_report.new_subdomains %}<span class="chip">{{ host }}</span>{% endfor %}
+          {% else %}<p>None.</p>{% endif %}
+        </div>
+        <div class="module-card">
+          <h3 style="margin-top:0">New Open Ports</h3>
+          {% if comparison_report.new_open_ports %}
+            {% for port in comparison_report.new_open_ports %}<span class="chip">{{ port }}</span>{% endfor %}
+          {% else %}<p>None.</p>{% endif %}
+        </div>
+      </div>
+      <h3>Changed Headers</h3>
+      {% if comparison_report.changed_headers %}
+      <ul class="comparison-list">
+        {% for item in comparison_report.changed_headers %}
+        <li>{{ item.header }}: {{ item.before }} → {{ item.after }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}<p>No header state changes recorded.</p>{% endif %}
+      {% elif comparison_report.status == 'baseline_created' %}
+      <p>This is the first baseline scan for this domain. Future runs with <code>--compare last</code> will show what changed.</p>
+      {% else %}
+      <p>Baseline comparison was not requested for this run.</p>
+      {% endif %}
+    </section>
+
+    {% for module in module_sections %}
+    <section class="section">
+      <div class="kicker">{{ "%02d"|format(loop.index + 3) }} · {{ module.title }}</div>
+      <h2>{{ module.title }}</h2>
+      <p class="lede">{{ module.summary }}</p>
+      {% if module.findings %}
+      <div class="impact-callout">
+        <div class="meta-label">Business Impact — {{ module.title }}</div>
+        {{ module.business_impact }}
+        <div class="attack-path">Likely path: {{ module.attack_path|join(' → ') }}</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Severity</th>
+            <th>Finding</th>
+            <th>Evidence</th>
+            <th>Recommendation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for finding in module.findings %}
+          <tr>
+            <td class="sev {{ finding.severity }}">{{ finding.severity }}</td>
+            <td>{{ finding.title }}</td>
+            <td>{{ finding.evidence }}</td>
+            <td>{{ finding.remediation }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p>No findings were raised in this module for the current scope.</p>
+      {% endif %}
+
+      {% if module.module == 'headers' and module.details.headers %}
+      <h3>Header | Status | Value | Recommendation</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Header</th>
+            <th>Status</th>
+            <th>Value</th>
+            <th>Recommendation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in module.details.headers %}
+          <tr>
+            <td>{{ row.display_name }}</td>
+            <td class="sev {{ 'High' if row.status == 'FAIL' else 'Medium' if row.status == 'WARN' else 'Low' }}">{{ row.status }}</td>
+            <td>{{ row.value if row.value else '-' }}</td>
+            <td>{{ row.recommendation }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+
+      {% if module.module == 'subdomains' and module.details.subdomains %}
+      <h3>Discovered Hosts</h3>
+      {% for host in module.details.subdomains %}<span class="chip">{{ host }}</span>{% endfor %}
+      {% endif %}
+
+      {% if module.module == 'ports' and module.details.ports %}
+      <h3>Reachable Ports</h3>
+      {% for port in module.details.ports %}<span class="chip">{{ port }}</span>{% endfor %}
+      {% endif %}
+    </section>
+    {% endfor %}
+
+    {% if tech_appendix.detected or tech_appendix.favicon_technology %}
+    <section class="section">
+      <div class="kicker">{{ "%02d"|format(module_sections|length + 4) }} · Technology Fingerprint</div>
+      <h2>What The Site Is Built On</h2>
+      <p class="lede">Passive signature matches from response headers, page markup, and favicon hashing — useful for scoping what's actually running before a follow-up engagement.</p>
+      {% if tech_appendix.favicon_technology %}
+      <div class="impact-callout">
+        <div class="meta-label">Favicon Match</div>
+        {{ tech_appendix.favicon_technology }} <span class="attack-path">(hash {{ tech_appendix.favicon_hash }})</span>
+      </div>
+      {% endif %}
+      {% if tech_appendix.detected %}
+      <table>
+        <thead>
+          <tr>
+            <th>Technology</th>
+            <th>Confidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in tech_appendix.detected %}
+          <tr>
+            <td>{{ item.name }}</td>
+            <td class="sev {{ 'High' if item.confidence == 'high' else 'Medium' if item.confidence == 'medium' else 'Low' }}">{{ item.confidence|upper }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <section class="section">
+      <div class="kicker">{{ "%02d"|format(module_sections|length + 5) }} · Technical Appendix</div>
+      <h2>Technical Appendix</h2>
+      <div class="module-grid">
+        <div class="module-card">
+          <h3 style="margin-top:0">TLS Snapshot</h3>
+          <p>Reachable: {{ ssl_appendix.reachable }}</p>
+          <p>Subject: {{ ssl_appendix.subject }}</p>
+          <p>Issuer: {{ ssl_appendix.issuer }}</p>
+          <p>Valid To: {{ ssl_appendix.valid_to }}</p>
+          <p>TLS Version: {{ ssl_appendix.tls_version }}</p>
+        </div>
+        <div class="module-card">
+          <h3 style="margin-top:0">DNS Snapshot</h3>
+          <p>SPF: {{ structured.dns.spf_record if structured.dns.spf_record else 'Not found' }}</p>
+          <p>DMARC: {{ structured.dns.dmarc_record if structured.dns.dmarc_record else 'Not found' }}</p>
+          <p>A Records: {{ structured.dns.a_records|join(', ') if structured.dns.a_records else 'None' }}</p>
+          <p>MX Records: {{ structured.dns.mx_records|join(', ') if structured.dns.mx_records else 'None' }}</p>
+        </div>
+      </div>
+      {% if ports_appendix %}
+      <h3>Port Inventory</h3>
+      {% for row in ports_appendix %}<span class="chip">{{ row.port }} / {{ row.service }}</span>{% endfor %}
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
